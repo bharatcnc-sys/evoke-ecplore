@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Packages | Evoke Explore Holidays</title>
+  <meta name="description" content="Browse international and domestic holiday packages by destination, budget, duration, honeymoon, family, and group tours." />
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="packages">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <img class="page-hero__bg" src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1400&q=80" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Holiday Packages</span></div>
+        <span class="eyebrow eyebrow--light">Curated &amp; Flexible</span>
+        <h1>Holiday <em style="font-style:italic;color:var(--gold-300);">Packages</em></h1>
+        <p>Filter by destination, budget, duration, or travel style. Prices shown are indicative per-person starting estimates and fully customizable around your travel dates.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container">
+        <!-- Multi-Filter Bar -->
+        <div class="info-panel" style="margin-bottom:32px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;align-items:end;">
+            <div class="search-field">
+              <label for="f-query">Destination / Keyword</label>
+              <input type="text" id="f-query" placeholder="e.g. Bali, Kashmir..." />
+            </div>
+            <div class="search-field">
+              <label for="f-region">Region</label>
+              <select id="f-region">
+                <option value="">All Regions</option>
+                <option value="International">International</option>
+                <option value="India">Domestic (India)</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="f-category">Category</label>
+              <select id="f-category">
+                <option value="">All Categories</option>
+                <option value="honeymoon">Honeymoon</option>
+                <option value="family">Family Holidays</option>
+                <option value="luxury">Luxury</option>
+                <option value="group">Group Tours</option>
+                <option value="customized">Customized</option>
+                <option value="corporate">Corporate &amp; MICE</option>
+                <option value="international">International</option>
+                <option value="weekend">Weekend Getaways</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="f-budget">Max Budget</label>
+              <select id="f-budget">
+                <option value="">Any Budget</option>
+                <option value="25000">Up to ₹25,000</option>
+                <option value="45000">Up to ₹45,000</option>
+                <option value="70000">Up to ₹70,000</option>
+                <option value="100000">Up to ₹1,00,000</option>
+                <option value="300000">Luxury (All)</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="f-duration">Duration</label>
+              <select id="f-duration">
+                <option value="">Any Duration</option>
+                <option value="short">Short (3–4 Days)</option>
+                <option value="medium">Classic (5–7 Days)</option>
+                <option value="long">Grand (8+ Days)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <span id="pkg-count" style="font-size:0.86rem;font-weight:600;color:var(--navy-900);"></span>
+            <button type="button" id="reset-filters" style="font-size:0.82rem;font-weight:600;color:var(--teal-600);text-decoration:underline;">Reset All Filters</button>
+          </div>
+        </div>
+
+        <div class="grid-3" id="packages-grid"></div>
+
+        <div id="packages-empty" style="display:none;text-align:center;padding:60px 20px;" class="info-panel">
+          <h3 style="font-family:var(--font-serif);font-size:2rem;color:var(--navy-900);">No matching packages found</h3>
+          <p style="color:var(--slate);margin:10px auto 22px;max-width:520px;">Try clearing one of the filters, or tell our Ahmedabad travel team what you have in mind — we can build a custom itinerary from scratch.</p>
+          <button type="button" class="btn btn-primary" data-open-enquiry>Request Custom Itinerary</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const pkgs = window.EvokeStore.getPackages();
+      const params = new URLSearchParams(window.location.search);
+
+      const fQuery = document.getElementById("f-query");
+      const fRegion = document.getElementById("f-region");
+      const fCat = document.getElementById("f-category");
+      const fBudget = document.getElementById("f-budget");
+      const fDur = document.getElementById("f-duration");
+      const grid = document.getElementById("packages-grid");
+      const empty = document.getElementById("packages-empty");
+      const countEl = document.getElementById("pkg-count");
+
+      // Hydrate from URL query params
+      if (params.get("q")) fQuery.value = params.get("q");
+      if (params.get("region")) fRegion.value = params.get("region");
+      if (params.get("category")) fCat.value = params.get("category");
+      if (params.get("maxBudget")) fBudget.value = params.get("maxBudget");
+
+      function render() {
+        const q = fQuery.value.trim().toLowerCase();
+        const region = fRegion.value;
+        const cat = fCat.value;
+        const maxBudget = Number(fBudget.value || 0);
+        const dur = fDur.value;
+
+        const filtered = pkgs.filter((p) => {
+          const matchQ = !q ||
+            p.title.toLowerCase().includes(q) ||
+            p.destination.toLowerCase().includes(q) ||
+            (p.highlights || []).some((h) => h.toLowerCase().includes(q));
+          const matchRegion = !region || p.region === region;
+          const matchCat = !cat || (p.categories || []).includes(cat);
+          const matchBudget = !maxBudget || Number(p.pricePerPerson) <= maxBudget;
+          const days = Number(p.days) || 5;
+          const matchDur = !dur ||
+            (dur === "short" && days <= 4) ||
+            (dur === "medium" && days >= 5 && days <= 7) ||
+            (dur === "long" && days >= 8);
+          return matchQ && matchRegion && matchCat && matchBudget && matchDur;
+        });
+
+        countEl.textContent = `Showing ${filtered.length} of ${pkgs.length} curated packages`;
+        grid.innerHTML = filtered.map(window.EvokeUI.renderPackageCard).join("");
+        empty.style.display = filtered.length ? "none" : "block";
+        window.EvokeUI.initReveals();
+      }
+
+      [fQuery, fRegion, fCat, fBudget, fDur].forEach((el) => {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+
+      document.getElementById("reset-filters").addEventListener("click", () => {
+        fQuery.value = ""; fRegion.value = ""; fCat.value = ""; fBudget.value = ""; fDur.value = "";
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>
