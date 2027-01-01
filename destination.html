@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Guide | Evoke Explore Holidays</title>
+  <meta name="description" content="Explore attractions, best time to visit, hotel options, activities, and holiday packages." />
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="destinations">
+  <header id="site-header"></header>
+
+  <main id="destination-page-root"></main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("slug") || "bali";
+      const dest = window.EVOKE_DATA.destinations.find((d) => d.slug === slug) || window.EVOKE_DATA.destinations[0];
+      const relatedPkgs = window.EvokeStore.getPackages().filter(
+        (p) => p.destinationSlug === dest.slug || p.destination.toLowerCase().includes(dest.name.toLowerCase())
+      );
+
+      document.title = `${dest.name} Holiday Guide & Packages | Evoke Explore Holidays`;
+      const waUrl = window.EvokeStore.buildWhatsAppUrl(`Hello Evoke Explore Holidays! I am interested in planning a ${dest.name} holiday. Please share itinerary & pricing options.`);
+
+      document.getElementById("destination-page-root").innerHTML = `
+        <section class="page-hero">
+          <img class="page-hero__bg" src="${dest.image}" alt="${dest.name}" />
+          <div class="page-hero__overlay"></div>
+          <div class="container">
+            <div class="breadcrumb">
+              <a href="index.html">Home</a> <span>/</span>
+              <a href="destinations.html">Destinations</a> <span>/</span>
+              <span>${dest.name}</span>
+            </div>
+            <span class="eyebrow eyebrow--light">${dest.region} Destination</span>
+            <h1>${dest.name}</h1>
+            <p>${dest.tagline}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+              <button type="button" class="btn btn-gold btn-lg" data-open-enquiry data-destination="${dest.name}">Enquire for ${dest.name}</button>
+              <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp Enquiry</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section--ivory">
+          <div class="container">
+            <div class="grid-2" style="gap:36px;align-items:start;">
+              <div>
+                <span class="eyebrow">Destination Overview</span>
+                <h2 class="section-title" style="margin:10px 0 16px;">Why Visit <em>${dest.name}</em></h2>
+                <p style="font-size:1.02rem;color:var(--ink);line-height:1.8;margin-bottom:24px;">${dest.overview}</p>
+
+                <div class="info-panel" style="margin-bottom:24px;">
+                  <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--teal-600);margin-bottom:6px;">Best Time to Visit</div>
+                  <p style="color:var(--navy-900);font-size:0.96rem;line-height:1.7;">${dest.bestTime}</p>
+                </div>
+
+                <div style="border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-md);">
+                  <img src="${dest.image}" alt="${dest.name} landscape" style="width:100%;height:320px;object-fit:cover;" />
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:22px;">
+                <div class="info-panel">
+                  <h3 style="font-family:var(--font-serif);font-size:1.7rem;color:var(--navy-900);margin-bottom:14px;">Top Attractions</h3>
+                  <ul class="check-list">
+                    ${dest.attractions.map((a) => `<li>${a}</li>`).join("")}
+                  </ul>
+                </div>
+
+                <div class="info-panel">
+                  <h3 style="font-family:var(--font-serif);font-size:1.7rem;color:var(--navy-900);margin-bottom:14px;">Hotel Options</h3>
+                  <ul class="check-list">
+                    ${dest.hotels.map((h) => `<li>${h}</li>`).join("")}
+                  </ul>
+                </div>
+
+                <div class="info-panel">
+                  <h3 style="font-family:var(--font-serif);font-size:1.7rem;color:var(--navy-900);margin-bottom:14px;">Activities &amp; Sightseeing</h3>
+                  <ul class="check-list">
+                    ${dest.activities.map((a) => `<li>${a}</li>`).join("")}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section--white">
+          <div class="container">
+            <div class="section-header">
+              <div class="section-header__left">
+                <span class="eyebrow">Ready to Customize</span>
+                <h2 class="section-title">Available <em>${dest.name}</em> Packages</h2>
+              </div>
+              <a href="packages.html?q=${encodeURIComponent(dest.name)}" class="btn btn-outline">Browse All Packages</a>
+            </div>
+            ${relatedPkgs.length ? `
+              <div class="grid-3">${relatedPkgs.map(window.EvokeUI.renderPackageCard).join("")}</div>
+            ` : `
+              <div class="info-panel" style="text-align:center;padding:40px;">
+                <h3 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--navy-900);">Custom ${dest.name} Itineraries Available</h3>
+                <p style="color:var(--slate);margin:10px auto 22px;max-width:560px;">Share your travel dates and preferred hotel category, and our Ahmedabad team will craft a custom ${dest.name} package exclusively for you.</p>
+                <button type="button" class="btn btn-primary" data-open-enquiry data-destination="${dest.name}">Request Custom Quote</button>
+              </div>
+            `}
+          </div>
+        </section>
+
+        <section class="section section--cream">
+          <div class="container" style="max-width:860px;">
+            <div class="enquiry-card">
+              <span class="eyebrow">Plan Your ${dest.name} Trip</span>
+              <h2 class="section-title" style="font-size:2.3rem;margin:8px 0 8px;">Get a Customized <em>${dest.name}</em> Quote</h2>
+              <p style="color:var(--slate);margin-bottom:24px;">Our team will reply with itinerary options, hotel choices, and transparent pricing.</p>
+              <div id="dest-enquiry-form"></div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      window.EvokeUI.renderEnquiryForm(document.getElementById("dest-enquiry-form"), { destination: dest.name });
+      window.EvokeUI.initReveals();
+    });
+  </script>
+</body>
+</html>
