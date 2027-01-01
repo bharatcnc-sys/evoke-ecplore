@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frequently Asked Questions | Evoke Explore Holidays</title>
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="faq">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <img class="page-hero__bg" src="assets/images/hero-luxury.jpg" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>FAQs</span></div>
+        <span class="eyebrow eyebrow--light">Help &amp; Guidance</span>
+        <h1>Frequently Asked <em style="font-style:italic;color:var(--gold-300);">Questions</em></h1>
+        <p>Answers to common questions about booking, customization, visas, pricing, and visiting our Ahmedabad office.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container" style="max-width:860px;">
+        <div class="faq-list" id="faq-container"></div>
+        <div style="text-align:center;margin-top:42px;">
+          <p style="color:var(--slate);margin-bottom:16px;">Still have a question? Our team is happy to help.</p>
+          <a href="https://wa.me/c/917043286843" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">Ask on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("faq-container").innerHTML = window.EVOKE_DATA.faqs.map((f, idx) => `
+        <div class="faq-item ${idx === 0 ? "is-open" : ""}">
+          <button type="button" class="faq-question">
+            <span>${f.q}</span>
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer" style="${idx === 0 ? "max-height:260px;" : ""}">
+            <div class="faq-answer__inner">${f.a}</div>
+          </div>
+        </div>
+      `).join("");
+      window.EvokeUI.initAccordions();
+    });
+  </script>
+</body>
+</html>
