@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Categories | Evoke Explore Holidays</title>
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="categories">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero" id="cat-hero">
+      <img class="page-hero__bg" id="cat-hero-bg" src="assets/images/hero-luxury.jpg" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Travel Categories</span></div>
+        <span class="eyebrow eyebrow--light">Specialized Travel Styles</span>
+        <h1 id="cat-title">Curated Travel Experiences</h1>
+        <p id="cat-desc">Explore honeymoon escapes, family vacations, luxury retreats, group tours, customized holidays, corporate MICE travel, and weekend getaways.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container">
+        <div class="filter-tabs" id="cat-tabs" style="margin-bottom:34px;"></div>
+        <div class="grid-3" id="cat-packages-grid"></div>
+        <div id="cat-empty" style="display:none;text-align:center;padding:48px 20px;" class="info-panel">
+          <h3 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--navy-900);">Tailor-Made Options Available</h3>
+          <p style="color:var(--slate);margin:10px auto 20px;max-width:520px;">We customize itineraries in this category directly around your group size, dates, and budget.</p>
+          <button type="button" class="btn btn-primary" data-open-enquiry>Plan With Us</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__left">
+            <span class="eyebrow">All 8 Travel Categories</span>
+            <h2 class="section-title">Browse Every <em>Travel Style</em></h2>
+          </div>
+        </div>
+        <div class="grid-4" id="all-cats-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cats = window.EVOKE_DATA.categories;
+      const pkgs = window.EvokeStore.getPackages();
+      const params = new URLSearchParams(window.location.search);
+      const activeType = params.get("type") || "honeymoon";
+      const activeCat = cats.find((c) => c.slug === activeType) || cats[0];
+
+      // Update active nav link if honeymoon or family
+      if (activeCat.slug === "honeymoon" || activeCat.slug === "family") {
+        document.body.dataset.page = activeCat.slug;
+      }
+
+      document.title = `${activeCat.title} | Evoke Explore Holidays`;
+      document.getElementById("cat-title").textContent = activeCat.title;
+      document.getElementById("cat-desc").textContent = activeCat.description;
+      document.getElementById("cat-hero-bg").src = activeCat.image;
+
+      document.getElementById("cat-tabs").innerHTML = cats.map((c) => `
+        <a href="categories.html?type=${c.slug}" class="filter-pill ${c.slug === activeCat.slug ? "is-active" : ""}">${c.title}</a>
+      `).join("");
+
+      const filtered = pkgs.filter((p) => (p.categories || []).includes(activeCat.slug));
+      const grid = document.getElementById("cat-packages-grid");
+      const empty = document.getElementById("cat-empty");
+      grid.innerHTML = filtered.map(window.EvokeUI.renderPackageCard).join("");
+      empty.style.display = filtered.length ? "none" : "block";
+
+      document.getElementById("all-cats-grid").innerHTML = cats.map((c) => `
+        <a href="categories.html?type=${c.slug}" class="cat-card reveal">
+          <img src="${c.image}" alt="${c.title}" loading="lazy" />
+          <div class="cat-card__content">
+            <h3>${c.title}</h3>
+            <p>${c.subtitle}</p>
+          </div>
+        </a>
+      `).join("");
+
+      window.EvokeUI.initReveals();
+    });
+  </script>
+</body>
+</html>
