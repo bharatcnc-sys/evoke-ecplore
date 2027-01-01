@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destinations | Evoke Explore Holidays</title>
+  <meta name="description" content="Explore 11 international and 9 Indian holiday destinations curated by Evoke Explore Holidays, Ahmedabad." />
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="destinations">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <img class="page-hero__bg" src="assets/images/hero-luxury.jpg" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Destinations</span></div>
+        <span class="eyebrow eyebrow--light">20 Curated Destinations</span>
+        <h1>International &amp; Indian <em style="font-style:italic;color:var(--gold-300);">Destinations</em></h1>
+        <p>Discover dedicated destination guides with top attractions, best seasons, hotel categories, sightseeing experiences, and customizable holiday packages.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;margin-bottom:36px;">
+          <div class="filter-tabs" id="region-tabs">
+            <button type="button" class="filter-pill is-active" data-region="All">All (20)</button>
+            <button type="button" class="filter-pill" data-region="International">International (11)</button>
+            <button type="button" class="filter-pill" data-region="India">India (9)</button>
+          </div>
+          <div style="min-width:260px;flex:0 1 320px;">
+            <input type="text" id="dest-search" placeholder="Search Bali, Kashmir, Europe..." style="width:100%;padding:11px 16px;border-radius:999px;border:1.5px solid var(--border);background:#fff;outline:none;" />
+          </div>
+        </div>
+
+        <div class="grid-4" id="all-destinations-grid"></div>
+        <p id="dest-empty" style="display:none;text-align:center;color:var(--slate);padding:48px 0;">No destinations match your search. Try another keyword or clear filters.</p>
+      </div>
+    </section>
+
+    <section class="section section--navy">
+      <div class="container" style="text-align:center;max-width:760px;">
+        <span class="eyebrow eyebrow--light" style="justify-content:center;">Custom Itineraries</span>
+        <h2 class="section-title section-title--light" style="margin:12px 0 14px;">Don't see your dream destination?</h2>
+        <p class="section-subtitle section-subtitle--light" style="margin:0 auto 28px;">We also design bespoke multi-country and offbeat itineraries around your exact travel wishlist.</p>
+        <button type="button" class="btn btn-gold btn-lg" data-open-enquiry>Request a Custom Itinerary</button>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const destinations = window.EVOKE_DATA.destinations;
+      const grid = document.getElementById("all-destinations-grid");
+      const empty = document.getElementById("dest-empty");
+      const searchInput = document.getElementById("dest-search");
+      const params = new URLSearchParams(window.location.search);
+      let activeRegion = params.get("region") || "All";
+
+      function updateTabs() {
+        document.querySelectorAll("#region-tabs .filter-pill").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.region === activeRegion);
+        });
+      }
+
+      function render() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = destinations.filter((d) => {
+          const matchRegion = activeRegion === "All" || d.region === activeRegion;
+          const matchQuery = !q || d.name.toLowerCase().includes(q) || d.tagline.toLowerCase().includes(q);
+          return matchRegion && matchQuery;
+        });
+        grid.innerHTML = filtered.map(window.EvokeUI.renderDestCard).join("");
+        empty.style.display = filtered.length ? "none" : "block";
+        window.EvokeUI.initReveals();
+      }
+
+      document.querySelectorAll("#region-tabs .filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRegion = btn.dataset.region;
+          updateTabs();
+          render();
+        });
+      });
+
+      searchInput.addEventListener("input", render);
+      updateTabs();
+      render();
+    });
+  </script>
+</body>
+</html>
