@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Evoke Explore Holidays</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; }
+    .stat-card__label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--slate); }
+    .stat-card__value { font-family: var(--font-serif); font-size: 2.5rem; font-weight: 700; color: var(--navy-900); line-height: 1.1; margin-top: 4px; }
+    .admin-table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table.admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 780px; }
+    table.admin-table th, table.admin-table td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.admin-table th { background: var(--navy-900); color: var(--white); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+    @media (max-width: 900px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .admin-stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="admin">
+  <header id="site-header"></header>
+
+  <main style="padding-top:var(--header-h);min-height:100vh;background:var(--ivory);">
+    <!-- Simple convenience gate -->
+    <section id="admin-gate" class="section">
+      <div class="container" style="max-width:460px;">
+        <div class="enquiry-card" style="text-align:center;">
+          <img src="assets/images/evoke-logo.png" alt="Evoke Explore Holidays" style="height:64px;margin:0 auto 16px;" />
+          <h1 style="font-family:var(--font-serif);font-size:2.1rem;color:var(--navy-900);">Admin Portal</h1>
+          <p style="font-size:0.9rem;color:var(--slate);margin:8px 0 22px;">Manage holiday packages, customer enquiries, verified reviews, and tracking settings.</p>
+          <form id="gate-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="password" id="gate-pass" placeholder="Enter admin passcode" required style="padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--ivory);" />
+            <button type="submit" class="btn btn-primary btn-lg">Unlock Dashboard</button>
+            <p id="gate-error" style="color:var(--danger);font-size:0.84rem;display:none;">Incorrect passcode. Please try again.</p>
+            <p style="font-size:0.78rem;color:var(--slate-light);margin-top:6px;">Default local passcode: <code>evoke2026</code> (change in <code>js/config.js</code>).<br/>Note: Local browser storage is used unless connected to a CRM webhook.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="admin-app" class="section" style="display:none;padding-top:42px;">
+      <div class="container">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;">
+          <div>
+            <span class="eyebrow">Evoke Explore Holidays</span>
+            <h1 class="section-title" style="font-size:2.6rem;">Management Dashboard</h1>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-json">Export JSON Backup</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-logout">Lock Portal</button>
+          </div>
+        </div>
+
+        <div class="admin-stats" id="admin-stats"></div>
+
+        <div class="filter-tabs" style="margin-bottom:26px;" id="admin-tabs">
+          <button type="button" class="filter-pill is-active" data-tab="enquiries">Enquiries / Leads</button>
+          <button type="button" class="filter-pill" data-tab="packages">Holiday Packages</button>
+          <button type="button" class="filter-pill" data-tab="reviews">Verified Reviews</button>
+          <button type="button" class="filter-pill" data-tab="settings">Integrations &amp; CRM</button>
+        </div>
+
+        <!-- TAB 1: ENQUIRIES -->
+        <div class="tab-panel is-active" id="tab-enquiries">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--navy-900);">Customer Enquiries</h2>
+            <button type="button" class="btn btn-teal btn-sm" id="btn-export-csv">Download Enquiries CSV</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Ref / Date</th>
+                  <th>Customer</th>
+                  <th>Destination &amp; Trip</th>
+                  <th>Travellers / Budget</th>
+                  <th>Requirements</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enquiries-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: PACKAGES -->
+        <div class="tab-panel" id="tab-packages">
+          <div class="grid-2" style="gap:24px;align-items:start;">
+            <div class="info-panel">
+              <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--navy-900);margin-bottom:14px;" id="pkg-form-title">Add / Edit Package</h2>
+              <form id="admin-pkg-form" class="form-grid">
+                <input type="hidden" name="id" />
+                <div class="form-group form-group--full">
+                  <label>Package Title *</label>
+                  <input name="title" required placeholder="e.g. Dubai Family Luxury Escape" />
+                </div>
+                <div class="form-group">
+                  <label>Destination *</label>
+                  <input name="destination" required placeholder="e.g. Dubai" />
+                </div>
+                <div class="form-group">
+                  <label>Region</label>
+                  <select name="region">
+                    <option value="International">International</option>
+                    <option value="India">India</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Duration *</label>
+                  <input name="duration" required placeholder="e.g. 4 Nights / 5 Days" />
+                </div>
+                <div class="form-group">
+                  <label>Total Days *</label>
+                  <input name="days" type="number" min="1" required value="5" />
+                </div>
+                <div class="form-group">
+                  <label>Price Per Person (INR) *</label>
+                  <input name="pricePerPerson" type="number" min="1" required placeholder="45000" />
+                </div>
+                <div class="form-group">
+                  <label>Featured on Home?</label>
+                  <select name="featured">
+                    <option value="true">Yes (Featured)</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Hotel Details *</label>
+                  <input name="hotel" required placeholder="e.g. 4★ Beachfront Resort" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Highlights (comma-separated)</label>
+                  <input name="highlights" placeholder="Private Transfers, Breakfast, Sunset Cruise" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Categories (comma-separated: honeymoon, family, luxury, group, customized, corporate, international, weekend)</label>
+                  <input name="categories" placeholder="family, international" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Image URL</label>
+                  <input name="image" placeholder="https://images.unsplash.com/..." />
+                </div>
+                <div class="form-group form-group--full" style="display:flex;gap:10px;">
+                  <button type="submit" class="btn btn-primary">Save Package</button>
+                  <button type="button" class="btn btn-outline" id="btn-reset-pkg-form">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--navy-900);">Active Packages</h2>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-reset-default-pkgs">Restore Defaults</button>
+              </div>
+              <div id="admin-pkg-list" style="display:flex;flex-direction:column;gap:12px;max-height:760px;overflow-y:auto;padding-right:4px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: VERIFIED REVIEWS -->
+        <div class="tab-panel" id="tab-reviews">
+          <div class="grid-2" style="gap:24px;align-items:start;">
+            <div class="info-panel">
+              <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--navy-900);margin-bottom:8px;">Add Verified Client Review</h2>
+              <p style="font-size:0.86rem;color:var(--slate);margin-bottom:16px;">Only add genuine reviews submitted by real travellers. Once added, they automatically appear on the homepage.</p>
+              <form id="admin-review-form" class="form-grid">
+                <div class="form-group">
+                  <label>Traveller Name *</label>
+                  <input name="name" required placeholder="e.g. Verified Guest Name" />
+                </div>
+                <div class="form-group">
+                  <label>Destination</label>
+                  <input name="destination" placeholder="e.g. Bali Honeymoon" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Rating</label>
+                  <select name="rating">
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                  </select>
+                </div>
+                <div class="form-group form-group--full">
+                  <label>Authentic Review Quote *</label>
+                  <textarea name="comment" required placeholder="Paste the exact review received from the client..."></textarea>
+                </div>
+                <div class="form-group form-group--full">
+                  <button type="submit" class="btn btn-primary">Publish Verified Review</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="info-panel">
+              <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--navy-900);margin-bottom:12px;">Published Reviews</h2>
+              <div id="admin-review-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: INTEGRATIONS & CRM -->
+        <div class="tab-panel" id="tab-settings">
+          <div class="info-panel" style="max-width:680px;">
+            <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--navy-900);margin-bottom:8px;">Analytics &amp; CRM Integrations</h2>
+            <p style="font-size:0.9rem;color:var(--slate);margin-bottom:20px;">Connect Google Analytics 4, Meta Pixel, or a webhook endpoint (Zapier / Make / Google Apps Script) to send enquiries straight into your CRM or Google Sheet.</p>
+            <form id="admin-settings-form" style="display:flex;flex-direction:column;gap:16px;">
+              <div class="form-group">
+                <label>Google Analytics 4 Measurement ID</label>
+                <input name="ga4MeasurementId" placeholder="G-XXXXXXXXXX" />
+              </div>
+              <div class="form-group">
+                <label>Meta Pixel ID</label>
+                <input name="metaPixelId" placeholder="123456789012345" />
+              </div>
+              <div class="form-group">
+                <label>CRM / Google Sheets Webhook URL (POST JSON)</label>
+                <input name="crmWebhookUrl" placeholder="https://hooks.zapier.com/..." />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Integration Settings</button>
+              <span id="settings-saved" style="display:none;color:var(--success);font-size:0.88rem;font-weight:600;">✓ Settings saved!</span>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const store = window.EvokeStore;
+      const gate = document.getElementById("admin-gate");
+      const app = document.getElementById("admin-app");
+      const passcode = (window.EVOKE_CONFIG && window.EVOKE_CONFIG.adminPasscode) || "evoke2026";
+
+      function unlock() {
+        sessionStorage.setItem("evoke_admin_auth", "1");
+        gate.style.display = "none";
+        app.style.display = "block";
+        renderAll();
+      }
+
+      if (sessionStorage.getItem("evoke_admin_auth") === "1") unlock();
+
+      document.getElementById("gate-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (document.getElementById("gate-pass").value === passcode) {
+          unlock();
+        } else {
+          document.getElementById("gate-error").style.display = "block";
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        sessionStorage.removeItem("evoke_admin_auth");
+        location.reload();
+      });
+
+      // Tabs
+      document.querySelectorAll("#admin-tabs .filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#admin-tabs .filter-pill").forEach((b) => b.classList.remove("is-active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("is-active");
+        });
+      });
+
+      function renderStats() {
+        const enq = store.getEnquiries();
+        const pkgs = store.getPackages();
+        const revs = store.getReviews();
+        const newCount = enq.filter((e) => e.status === "New").length;
+        document.getElementById("admin-stats").innerHTML = `
+          <div class="stat-card"><div class="stat-card__label">Total Enquiries</div><div class="stat-card__value">${enq.length}</div></div>
+          <div class="stat-card"><div class="stat-card__label">New Leads</div><div class="stat-card__value" style="color:var(--teal-600);">${newCount}</div></div>
+          <div class="stat-card"><div class="stat-card__label">Active Packages</div><div class="stat-card__value">${pkgs.length}</div></div>
+          <div class="stat-card"><div class="stat-card__label">Verified Reviews</div><div class="stat-card__value">${revs.length}</div></div>
+        `;
+      }
+
+      function renderEnquiries() {
+        const list = store.getEnquiries();
+        const tbody = document.getElementById("enquiries-tbody");
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--slate);">No enquiries yet. Enquiries submitted on the website will appear here automatically.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map((e) => {
+          const wa = store.buildWhatsAppUrl(`Hello ${e.name}, thank you for contacting Evoke Explore Holidays regarding your ${e.destination} trip (Ref: ${e.id}).`);
+          return `
+            <tr>
+              <td><strong>${e.id}</strong><br/><span style="font-size:0.78rem;color:var(--slate);">${new Date(e.createdAt).toLocaleString()}</span></td>
+              <td><strong>${e.name}</strong><br/>${e.mobile}<br/><span style="font-size:0.78rem;color:var(--slate);">${e.email}</span></td>
+              <td><strong>${e.destination}</strong><br/>${e.holidayType || "—"}<br/><span style="font-size:0.78rem;color:var(--slate);">${e.travelDate || "Flexible date"}</span></td>
+              <td>${e.adults}A / ${e.children}C<br/><span style="font-size:0.78rem;color:var(--teal-600);">${e.budget || "Open budget"}</span></td>
+              <td style="max-width:220px;font-size:0.82rem;">${e.requirements || "—"}</td>
+              <td>
+                <select data-status-id="${e.id}" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--ivory);">
+                  ${["New", "Contacted", "Quoted", "Confirmed", "Closed"].map((s) => `<option ${e.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </td>
+              <td style="white-space:nowrap;">
+                <a href="${wa}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="padding:6px 12px;">WA</a>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:6px 10px;border-color:var(--danger);color:var(--danger);" data-del-enq="${e.id}">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-status-id]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            store.updateEnquiryStatus(sel.dataset.statusId, sel.value);
+            renderStats();
+          });
+        });
+        tbody.querySelectorAll("[data-del-enq]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (confirm("Delete this enquiry?")) {
+              store.deleteEnquiry(btn.dataset.delEnq);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      const pkgForm = document.getElementById("admin-pkg-form");
+      function renderPackages() {
+        const list = store.getPackages();
+        document.getElementById("admin-pkg-list").innerHTML = list.map((p) => `
+          <div class="info-panel" style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;">
+            <div>
+              <span class="badge badge--teal">${p.destination}</span>
+              ${p.featured ? `<span class="badge badge--gold">Featured</span>` : ""}
+              <h4 style="font-size:1.02rem;color:var(--navy-900);margin-top:6px;">${p.title}</h4>
+              <p style="font-size:0.82rem;color:var(--slate);">${p.duration} • <strong>${store.formatINR(p.pricePerPerson)}</strong> / person</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              <button type="button" class="btn btn-outline btn-sm" data-edit-pkg="${p.id}">Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color:var(--danger);color:var(--danger);" data-del-pkg="${p.id}">Del</button>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll("[data-edit-pkg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = store.getPackages().find((x) => x.id === btn.dataset.editPkg);
+            if (!p) return;
+            pkgForm.id.value = p.id;
+            pkgForm.title.value = p.title;
+            pkgForm.destination.value = p.destination;
+            pkgForm.region.value = p.region;
+            pkgForm.duration.value = p.duration;
+            pkgForm.days.value = p.days || 5;
+            pkgForm.pricePerPerson.value = p.pricePerPerson;
+            pkgForm.featured.value = p.featured ? "true" : "false";
+            pkgForm.hotel.value = p.hotel;
+            pkgForm.highlights.value = (p.highlights || []).join(", ");
+            pkgForm.categories.value = (p.categories || []).join(", ");
+            pkgForm.image.value = p.image || "";
+            pkgForm.scrollIntoView({ behavior: "smooth" });
+          });
+        });
+
+        document.querySelectorAll("[data-del-pkg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (confirm("Remove this package from the website?")) {
+              store.deletePackage(btn.dataset.delPkg);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      pkgForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(pkgForm);
+        const rawTitle = (fd.get("title") || "").toString().trim();
+        const id = (fd.get("id") || "").toString().trim() || rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 32) + "-" + Date.now().toString(36).slice(-3);
+        const dest = (fd.get("destination") || "").toString().trim();
+        store.upsertPackage({
+          id,
+          title: rawTitle,
+          destination: dest,
+          destinationSlug: dest.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          region: (fd.get("region") || "International").toString(),
+          duration: (fd.get("duration") || "").toString().trim(),
+          days: Number(fd.get("days") || 5),
+          pricePerPerson: Number(fd.get("pricePerPerson") || 0),
+          featured: fd.get("featured") === "true",
+          hotel: (fd.get("hotel") || "").toString().trim(),
+          highlights: (fd.get("highlights") || "").toString().split(",").map((s) => s.trim()).filter(Boolean),
+          categories: (fd.get("categories") || "").toString().split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+          image: (fd.get("image") || "assets/images/hero-luxury.jpg").toString().trim(),
+        });
+        pkgForm.reset();
+        pkgForm.id.value = "";
+        renderAll();
+      });
+
+      document.getElementById("btn-reset-pkg-form").addEventListener("click", () => {
+        pkgForm.reset();
+        pkgForm.id.value = "";
+      });
+
+      document.getElementById("btn-reset-default-pkgs").addEventListener("click", () => {
+        if (confirm("Restore the default starter package catalog?")) {
+          store.resetPackages();
+          renderAll();
+        }
+      });
+
+      // Reviews
+      function renderReviews() {
+        const revs = store.getReviews();
+        const box = document.getElementById("admin-review-list");
+        if (!revs.length) {
+          box.innerHTML = `<p style="color:var(--slate);font-size:0.9rem;">No reviews published yet. The homepage shows an honest empty state until real client reviews are added.</p>`;
+          return;
+        }
+        box.innerHTML = revs.map((r) => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;justify-content:space-between;gap:12px;">
+            <div>
+              <strong>${r.name}</strong> <span style="color:var(--gold-500);">${"★".repeat(Number(r.rating) || 5)}</span>
+              <div style="font-size:0.8rem;color:var(--teal-600);">${r.destination || ""}</div>
+              <p style="font-size:0.88rem;color:var(--ink);margin-top:6px;">"${r.comment}"</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="height:fit-content;border-color:var(--danger);color:var(--danger);" data-del-rev="${r.id}">Del</button>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-del-rev]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            store.deleteReview(btn.dataset.delRev);
+            renderAll();
+          });
+        });
+      }
+
+      document.getElementById("admin-review-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        store.addReview({
+          name: (fd.get("name") || "").toString().trim(),
+          destination: (fd.get("destination") || "").toString().trim(),
+          rating: Number(fd.get("rating") || 5),
+          comment: (fd.get("comment") || "").toString().trim(),
+        });
+        e.target.reset();
+        renderAll();
+      });
+
+      // Settings
+      const settingsForm = document.getElementById("admin-settings-form");
+      function loadSettings() {
+        const s = store.getSettings();
+        settingsForm.ga4MeasurementId.value = s.ga4MeasurementId || "";
+        settingsForm.metaPixelId.value = s.metaPixelId || "";
+        settingsForm.crmWebhookUrl.value = s.crmWebhookUrl || "";
+      }
+      settingsForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        store.saveSettings({
+          ga4MeasurementId: settingsForm.ga4MeasurementId.value.trim(),
+          metaPixelId: settingsForm.metaPixelId.value.trim(),
+          crmWebhookUrl: settingsForm.crmWebhookUrl.value.trim(),
+        });
+        const ok = document.getElementById("settings-saved");
+        ok.style.display = "inline";
+        setTimeout(() => (ok.style.display = "none"), 2600);
+      });
+
+      // Exports
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([store.exportAllJson()], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "evoke-explore-backup.json";
+        a.click();
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const list = store.getEnquiries();
+        if (!list.length) return alert("No enquiries to export yet.");
+        const headers = ["ID", "Date", "Status", "Name", "Mobile", "Email", "Destination", "Travel Date", "Adults", "Children", "Budget", "Holiday Type", "Requirements"];
+        const rows = list.map((e) => [e.id, e.createdAt, e.status, e.name, e.mobile, e.email, e.destination, e.travelDate, e.adults, e.children, e.budget, e.holidayType, (e.requirements || "").replace(/\n/g, " ")].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+        const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "evoke-enquiries.csv";
+        a.click();
+      });
+
+      function renderAll() {
+        renderStats();
+        renderEnquiries();
+        renderPackages();
+        renderReviews();
+        loadSettings();
+      }
+    });
+  </script>
+</body>
+</html>
