@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Inspiration &amp; Guides | Evoke Explore Holidays</title>
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="blog">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <img class="page-hero__bg" src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Travel Inspiration</span></div>
+        <span class="eyebrow eyebrow--light">Travel Journal</span>
+        <h1>Inspiration &amp; <em style="font-style:italic;color:var(--gold-300);">Planning Guides</em></h1>
+        <p>Practical seasonal tips, destination comparisons, and honest planning insights from our Ahmedabad travel desk.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container">
+        <div style="display:flex;flex-direction:column;gap:32px;max-width:960px;margin:0 auto;" id="blog-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("blog-list").innerHTML = window.EVOKE_DATA.articles.map((a) => `
+        <article id="${a.id}" class="info-panel reveal" style="padding:0;overflow:hidden;display:grid;grid-template-columns:320px 1fr;" data-article>
+          <img src="${a.image}" alt="${a.title}" style="width:100%;height:100%;min-height:240px;object-fit:cover;" />
+          <div style="padding:32px;">
+            <span class="badge badge--teal">${a.category}</span>
+            <h2 style="font-family:var(--font-serif);font-size:2rem;color:var(--navy-900);margin:10px 0 12px;line-height:1.15;">${a.title}</h2>
+            <p style="color:var(--ink);font-size:0.97rem;line-height:1.78;margin-bottom:20px;">${a.body}</p>
+            <button type="button" class="btn btn-outline btn-sm" data-open-enquiry>Ask Our Team About This Trip</button>
+          </div>
+        </article>
+      `).join("") + `<style>@media(max-width:760px){[data-article]{grid-template-columns:1fr !important;}}</style>`;
+      window.EvokeUI.initReveals();
+    });
+  </script>
+</body>
+</html>
