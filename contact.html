@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us | Evoke Explore Holidays — Ahmedabad</title>
+  <meta name="description" content="Contact Evoke Explore Holidays at Sankalp Square, Sindhu Bhavan Marg, Ahmedabad. Call +91 70432 86843 or +91 98250 36043." />
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="contact">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <img class="page-hero__bg" src="assets/images/hero-luxury.jpg" alt="" />
+      <div class="page-hero__overlay"></div>
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Contact Us</span></div>
+        <span class="eyebrow eyebrow--light">Get In Touch</span>
+        <h1>Contact <em style="font-style:italic;color:var(--gold-300);">Evoke Explore</em> Holidays</h1>
+        <p>Visit our Ahmedabad office on Sindhu Bhavan Marg, call us directly, or chat on WhatsApp to start planning your next holiday.</p>
+      </div>
+    </section>
+
+    <section class="section section--ivory">
+      <div class="container">
+        <div class="grid-2" style="gap:40px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:22px;">
+            <div class="info-panel">
+              <span class="eyebrow">Office Address</span>
+              <h2 style="font-family:var(--font-serif);font-size:1.9rem;color:var(--navy-900);margin:8px 0 12px;">EVOKE EXPLORE HOLIDAYS</h2>
+              <p style="font-size:1rem;color:var(--ink);line-height:1.75;margin-bottom:18px;">
+                Office No. 901 &amp; 902, A-Block,<br />
+                Sankalp Square, Near PRL Colony,<br />
+                Sindhu Bhavan Marg, Ahmedabad, Gujarat, India.
+              </p>
+              <a href="https://www.google.com/maps/search/?api=1&query=Sankalp+Square+Sindhu+Bhavan+Marg+Ahmedabad+Gujarat+India" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open in Google Maps ↗</a>
+            </div>
+
+            <div class="info-panel">
+              <span class="eyebrow">Direct Contact</span>
+              <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+                <a href="tel:+917043286843" class="btn btn-primary" style="justify-content:flex-start;">📞 Call +91 70432 86843</a>
+                <a href="tel:+919825036043" class="btn btn-outline" style="justify-content:flex-start;">📞 Call +91 98250 36043</a>
+                <a href="https://wa.me/c/917043286843" target="_blank" rel="noopener" class="btn btn-whatsapp" style="justify-content:flex-start;">💬 Chat on WhatsApp</a>
+                <a href="mailto:evokeexplore07@gmail.com" class="btn btn-outline" style="justify-content:flex-start;">✉️ evokeexplore07@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="info-panel" style="padding:12px;overflow:hidden;">
+              <iframe
+                title="Evoke Explore Holidays Ahmedabad Office Location"
+                src="https://www.google.com/maps?q=Sankalp+Square,+Sindhu+Bhavan+Marg,+Near+PRL+Colony,+Ahmedabad,+Gujarat,+India&output=embed"
+                width="100%"
+                height="280"
+                style="border:0;border-radius:12px;"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="enquiry-card">
+            <span class="eyebrow">Send An Enquiry</span>
+            <h2 style="font-family:var(--font-serif);font-size:2.1rem;color:var(--navy-900);margin:8px 0 6px;">Request a Call Back</h2>
+            <p style="font-size:0.92rem;color:var(--slate);margin-bottom:24px;">Fill in your travel details below. After submission you can also forward your summary directly on WhatsApp.</p>
+            <div id="contact-enquiry-form"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.EvokeUI.renderEnquiryForm(document.getElementById("contact-enquiry-form"));
+    });
+  </script>
+</body>
+</html>
