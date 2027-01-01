@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Package Details | Evoke Explore Holidays</title>
+  <link rel="icon" type="image/png" href="assets/images/evoke-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="packages">
+  <header id="site-header"></header>
+
+  <main id="pkg-detail-root"></main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const pkgs = window.EvokeStore.getPackages();
+      const pkg = pkgs.find((p) => p.id === id) || pkgs[0];
+
+      document.title = `${pkg.title} | Evoke Explore Holidays`;
+      const priceText = window.EvokeStore.formatINR(pkg.pricePerPerson);
+      const waUrl = window.EvokeStore.buildWhatsAppUrl(
+        `Hello Evoke Explore Holidays! I'd like a detailed quotation for "${pkg.title}" (${pkg.destination}, ${pkg.duration}, starting ${priceText}/person).`
+      );
+
+      document.getElementById("pkg-detail-root").innerHTML = `
+        <section class="page-hero">
+          <img class="page-hero__bg" src="${pkg.image}" alt="${pkg.title}" />
+          <div class="page-hero__overlay"></div>
+          <div class="container">
+            <div class="breadcrumb">
+              <a href="index.html">Home</a> <span>/</span>
+              <a href="packages.html">Holiday Packages</a> <span>/</span>
+              <span>${pkg.destination}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <span class="badge badge--gold">${pkg.region}</span>
+              <span class="badge badge--glass">${pkg.duration}</span>
+            </div>
+            <h1>${pkg.title}</h1>
+            <p>🏨 ${pkg.hotel} &nbsp;•&nbsp; Starting from <strong>${priceText}</strong> per person (twin sharing, indicative)</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+              <button type="button" class="btn btn-gold btn-lg" data-open-enquiry data-destination="${pkg.destination}" data-package-title="${pkg.title}">Request Custom Quote</button>
+              <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">Enquire on WhatsApp</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section--ivory">
+          <div class="container">
+            <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:34px;align-items:start;" class="pkg-layout">
+              <div style="display:flex;flex-direction:column;gap:26px;">
+                <div style="border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);">
+                  <img src="${pkg.image}" alt="${pkg.title}" style="width:100%;height:390px;object-fit:cover;" />
+                </div>
+
+                <div class="info-panel">
+                  <h2 style="font-family:var(--font-serif);font-size:1.95rem;color:var(--navy-900);margin-bottom:14px;">Package Highlights</h2>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    ${(pkg.highlights || []).map((h) => `<span class="badge badge--teal" style="padding:8px 16px;font-size:0.78rem;">✦ ${h}</span>`).join("")}
+                  </div>
+                </div>
+
+                ${(pkg.itinerary && pkg.itinerary.length) ? `
+                <div class="info-panel">
+                  <h2 style="font-family:var(--font-serif);font-size:1.95rem;color:var(--navy-900);margin-bottom:18px;">Sample Day-by-Day Itinerary</h2>
+                  <div style="display:flex;flex-direction:column;gap:16px;">
+                    ${pkg.itinerary.map((step) => `
+                      <div style="padding-left:18px;border-left:2.5px solid var(--gold-500);">
+                        <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--teal-600);">${step.day}</div>
+                        <h3 style="font-size:1.05rem;font-weight:700;color:var(--navy-900);margin:2px 0 4px;">${step.title}</h3>
+                        <p style="font-size:0.92rem;color:var(--slate);line-height:1.65;">${step.detail}</p>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>` : ""}
+
+                <div class="grid-2">
+                  <div class="info-panel">
+                    <h3 style="font-family:var(--font-serif);font-size:1.65rem;color:var(--success);margin-bottom:12px;">Inclusions</h3>
+                    <ul class="check-list">
+                      ${(pkg.inclusions || []).map((i) => `<li>${i}</li>`).join("")}
+                    </ul>
+                  </div>
+                  <div class="info-panel">
+                    <h3 style="font-family:var(--font-serif);font-size:1.65rem;color:var(--navy-900);margin-bottom:12px;">Exclusions</h3>
+                    <ul style="display:flex;flex-direction:column;gap:10px;font-size:0.93rem;color:var(--slate);">
+                      ${(pkg.exclusions || []).map((e) => `<li>• ${e}</li>`).join("")}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sticky Booking Summary -->
+              <aside class="enquiry-card" style="position:sticky;top:96px;padding:28px;">
+                <span class="badge badge--teal">${pkg.destination}</span>
+                <div style="margin:14px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+                  <div style="font-size:0.76rem;color:var(--slate);text-transform:uppercase;letter-spacing:0.1em;">Indicative Starting Price</div>
+                  <div style="font-size:2.1rem;font-weight:800;color:var(--navy-900);">${priceText} <small style="font-size:0.85rem;font-weight:500;color:var(--slate);">/ person</small></div>
+                  <div style="font-size:0.84rem;color:var(--teal-600);font-weight:600;margin-top:4px;">${pkg.duration}</div>
+                </div>
+                <p style="font-size:0.86rem;color:var(--slate);line-height:1.6;margin-bottom:18px;">
+                  Final quotation varies by travel dates, hotel category, flights from Ahmedabad, and group size.
+                </p>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <button type="button" class="btn btn-primary btn-lg" data-open-enquiry data-destination="${pkg.destination}" data-package-title="${pkg.title}">Get Custom Quotation</button>
+                  <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">Chat on WhatsApp</a>
+                  <a href="tel:+917043286843" class="btn btn-outline">Call +91 70432 86843</a>
+                </div>
+                <a href="destination.html?slug=${encodeURIComponent(pkg.destinationSlug || 'bali')}" style="display:block;text-align:center;margin-top:16px;font-size:0.84rem;font-weight:600;color:var(--teal-600);text-decoration:underline;">Read full ${pkg.destination} guide →</a>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <style>
+          @media (max-width: 960px) {
+            .pkg-layout { grid-template-columns: 1fr !important; }
+          }
+        </style>
+      `;
+    });
+  </script>
+</body>
+</html>
